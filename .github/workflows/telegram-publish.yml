@@ -1,0 +1,36 @@
+name: Publish to Telegram
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Approved post text'
+        required: true
+        type: string
+permissions: {}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send approved message
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          POST_TEXT: ${{ inputs.message }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error
+          token = os.environ['BOT_TOKEN']
+          if not token:
+              raise SystemExit('Missing TELEGRAM_BOT_TOKEN')
+          data = json.dumps({'chat_id': '@PonyOni', 'text': os.environ['POST_TEXT']}).encode()
+          req = urllib.request.Request('https://api.telegram.org/bot'+token+'/sendMessage', data=data, headers={'Content-Type':'application/json'})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.load(response)
+          except urllib.error.HTTPError as e:
+              raise SystemExit('Telegram HTTP error: '+str(e.code)) from None
+          except Exception:
+              raise SystemExit('Telegram connection failed') from None
+          if not result.get('ok'):
+              raise SystemExit('Telegram rejected message')
+          print('Published successfully')
+          PY
