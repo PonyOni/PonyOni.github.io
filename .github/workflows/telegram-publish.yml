@@ -6,6 +6,17 @@ on:
         description: 'Approved post text'
         required: true
         type: string
+      image_url:
+        description: 'Optional public HTTPS image URL'
+        required: false
+        type: string
+      formatting:
+        description: 'Text formatting'
+        type: choice
+        options:
+          - plain
+          - HTML
+        default: plain
 permissions: {}
 jobs:
   publish:
@@ -15,14 +26,29 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           POST_TEXT: ${{ inputs.message }}
+          IMAGE_URL: ${{ inputs.image_url }}
+          FORMATTING: ${{ inputs.formatting }}
         run: |
           python - <<'PY'
           import os, json, urllib.request, urllib.error
           token = os.environ['BOT_TOKEN']
           if not token:
               raise SystemExit('Missing TELEGRAM_BOT_TOKEN')
-          data = json.dumps({'chat_id': '@PonyOni', 'text': os.environ['POST_TEXT']}).encode()
-          req = urllib.request.Request('https://api.telegram.org/bot'+token+'/sendMessage', data=data, headers={'Content-Type':'application/json'})
+          image = os.environ.get('IMAGE_URL', '').strip()
+          message = os.environ['POST_TEXT']
+          payload = {'chat_id': '@PonyOni'}
+          method = 'sendMessage'
+          if image:
+              if not image.startswith('https://'):
+                  raise SystemExit('Image URL must use HTTPS')
+              method = 'sendPhoto'
+              payload.update(photo=image, caption=message)
+          else:
+              payload['text'] = message
+          if os.environ.get('FORMATTING') == 'HTML':
+              payload['parse_mode'] = 'HTML'
+          data = json.dumps(payload).encode()
+          req = urllib.request.Request('https://api.telegram.org/bot'+token+'/'+method, data=data, headers={'Content-Type':'application/json'})
           try:
               with urllib.request.urlopen(req, timeout=30) as response:
                   result = json.load(response)
