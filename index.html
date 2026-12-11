@@ -226,7 +226,7 @@ stage.insertAdjacentHTML('afterbegin','<div class="identity-orbit" aria-hidden="
 document.querySelectorAll('.person').forEach(b=>{const p=people[b.dataset.member];if(!p)return;const layer=document.createElement('span');layer.className='personal-sparks';layer.setAttribute('aria-hidden','true');for(let i=0;i<6;i++){const s=document.createElement('span');s.textContent=p.symbol;s.style.cssText='--x:'+([8,80,18,89,5,72][i])+'%;--y:'+([12,18,48,55,78,4][i])+'%;--s:'+(15+i%3*8)+'px;--delay:-'+i*.3+'s';layer.append(s)}b.append(layer)});
 if(!reduced.matches&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('slide-enter');else e.target.classList.remove('slide-enter')}),{threshold:.35});document.querySelectorAll('main>.section').forEach(s=>observer.observe(s));document.querySelectorAll('.art-scene').forEach(s=>{new MutationObserver(()=>{s.classList.remove('identity-change');void s.offsetWidth;s.classList.add('identity-change')}).observe(s,{childList:true})})}
 
-const orderContacts={vk:'',telegram:''};
+const orderContacts={vk:'https://vk.ru/ponyoni',telegram:'https://t.me/PonyOni'};
 const orderService=$('order-service'),orderOption=$('order-option');
 services.forEach((s,i)=>orderService.add(new Option(s[1],String(i))));
 function orderOptions(i,j=0){orderService.value=String(i);orderOption.replaceChildren();commissionOptions[i].forEach((o,k)=>orderOption.add(new Option(o[0],String(k))));orderOption.value=String(j);updateOrder()}
